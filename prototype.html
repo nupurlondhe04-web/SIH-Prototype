@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Centralized Alumni Data Management</title>
+<style>
+body { margin: 0; font-family: Arial, Helvetica, sans-serif; background-color: #b0e0e6; color: #79a3f0; line-height: 1.6; }
+header { background-color: #6495ed; padding: 2rem; text-align: center; border-bottom: 2px solid #ffc42d; }
+header h1 { color: #ffc42d; font-size: 2.5rem; margin-bottom: 1rem; }
+nav a, nav button { color: #1c2331; text-decoration:none; margin:0 8px; padding:8px 12px; border-radius:6px; cursor:pointer; font-weight:600; }
+nav a:hover, nav button:hover { opacity:0.9; }
+.btn { background-color: #ffc42d; border:none; padding:10px 20px; border-radius:25px; font-size:1rem; cursor:pointer; transition:0.3s; }
+.btn:hover { background-color:#e6c200; }
+section { padding:2rem; margin:2rem auto; max-width:900px; background-color:#fff; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.4); }
+section h2 { color:#ffc42d; margin-bottom:0.5rem; }
+section p { color:#151b54; margin-bottom:1rem; }
+iframe { display:block; margin:0 auto; border-radius:8px; width:100%; max-width:560px; height:315px; }
+.hero { text-align:center; }
+.centre { display:block; margin-left:auto; margin-right:auto; }
+.card { background-color:#bbdefb; border-radius:12px; padding:1.5rem; margin:1rem; box-shadow:0 4px 12px rgba(0,0,0,0.3); transition:0.3s; text-align:center; }
+.card:hover { transform:translateY(-5px); box-shadow:0 8px 16px rgba(0,0,0,0.4); }
+.card h3 { color:#1c2331; }
+.card p { color:#2f2f2f; }
+
+/* Overlay + Modal */
+.overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:999; }
+.modal { display:none; position:fixed; top:10%; left:50%; transform:translateX(-50%); width:40%; max-height:80%; background:#fff; padding:20px; border-radius:12px; box-shadow:0 8px 16px rgba(0,0,0,0.4); z-index:1000; overflow-y:auto; }
+.modal h2 { text-align:center; }
+.close { position:absolute; top:10px; right:15px; font-size:24px; font-weight:bold; cursor:pointer; color:#333; }
+input, select { width:100%; padding:10px; margin:6px 0 12px 0; border-radius:6px; border:1px solid #ccc; box-sizing:border-box; }
+
+/* Mentors & Chat */
+#mentorsPage { display:none; padding:1rem; max-width:900px; margin:2rem auto; }
+.mentor-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap:12px; }
+.mentor-card { border:1px solid #e4e7ec; border-radius:10px; padding:12px; background:#fff; cursor:pointer; transition:0.2s; }
+.mentor-card:hover { transform:translateY(-4px); box-shadow:0 8px 18px rgba(0,0,0,0.06); }
+#chatPage { display:none; padding:1rem; max-width:900px; margin:2rem auto; }
+.chatbox { border:1px solid #e0e0e0; border-radius:10px; padding:12px; height:300px; overflow-y:auto; background:#fff; margin-bottom:8px; }
+.you .message { background:#e6f5ff; color:#003a6b; padding:8px 12px; border-radius:14px; display:inline-block; max-width:85%; text-align:right; margin:6px 0; }
+.them .message { background:#f3f3f3; color:#222; padding:8px 12px; border-radius:14px; display:inline-block; max-width:85%; text-align:left; margin:6px 0; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+<h1>Centralized Alumni Data Management & Engagement</h1>
+<nav>
+<a href="#features" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})">Features</a>
+<a href="#events" onclick="alert('Events section coming soon!')">Events</a>
+<a href="#contactFooter" onclick="document.getElementById('contactFooter').scrollIntoView({behavior:'smooth'})">Contact</a>
+<button class="btn" id="signinBtn">Sign In</button>
+<button class="btn" id="loginBtn">Login</button>
+</nav>
+</header>
+
+<!-- Hero Section -->
+<section class="hero">
+<h2>Welcome to Root And Wings</h2>
+<img class="centre" src="https://i.postimg.cc/DzmMwySB/Whats-App-Image-2025-09-24-at-18-09-58-02d31dcc.jpg" width="350" height="350" alt="Logo">
+<h3>Alumni Management</h3>
+<p>A unified platform for alumni, students, administrators, and recruiters.</p>
+<iframe src="https://drive.google.com/file/d/1nic4G6zBsVjI4g6GtDRv3VHeKzH0XO6p/preview" allowfullscreen></iframe>
+</section>
+
+<!-- Features Section -->
+<section id="features">
+<h2>Features We Offer</h2>
+<div class="card"><h3>Centralized Alumni Database</h3><p>All alumni data in one place for access and management.</p></div>
+<div class="card"><h3>Communication & Networking</h3><p>Connect students, alumni, recruiters, and administrators seamlessly.</p></div>
+<div class="card"><h3>Event Management System</h3><p>Plan, manage, and participate in reunions, workshops, and more.</p></div>
+<div class="card"><h3>Engagement & Accessibility</h3><p>Mentorship, scholarships, donations, and fundraising tools included.</p></div>
+</section>
+
+<!-- Sign-in Modal -->
+<div id="overlay" class="overlay" onclick="closeModal()"></div>
+<div id="signinModal" class="modal">
+<span class="close" onclick="closeModal()">&times;</span>
+<h2>Sign In</h2>
+<label for="roleSelect">Sign in as:</label>
+<select id="roleSelect" onchange="showForm()">
+<option value="">-- Select Role --</option>
+<option value="student">Student</option>
+<option value="alumni">Alumni</option>
+<option value="recruiter">Recruiter</option>
+<option value="administrator">Administrator</option>
+</select>
+
+<!-- Role forms -->
+<div id="studentForm" class="roleForm" style="display:none;">
+<label>Student Name</label><input type="text" id="studentName">
+<label>Year of Study</label><input type="text" id="studentYear" placeholder="2 or 3">
+<button class="btn" onclick="demoSignIn('student')">Sign In</button>
+</div>
+<div id="alumniForm" class="roleForm" style="display:none;">
+<label>Alumni Name</label><input type="text" id="alumniName">
+<label>Current Company</label><input type="text" id="alumniCompany">
+<button class="btn" onclick="demoSignIn('alumni')">Sign In</button>
+</div>
+<div id="recruiterForm" class="roleForm" style="display:none;">
+<label>Recruiter Name</label><input type="text" id="recruiterName">
+<label>Company</label><input type="text" id="recruiterCompany">
+<button class="btn" onclick="demoSignIn('recruiter')">Sign In</button>
+</div>
+<div id="adminForm" class="roleForm" style="display:none;">
+<label>Administrator Name</label><input type="text" id="adminName">
+<button class="btn" onclick="demoSignIn('administrator')">Sign In</button>
+</div>
+</div>
+
+<!-- Mentors Page -->
+<div id="mentorsPage">
+<h2>Mentors / Alumni / Students / Recruiters</h2>
+<div class="mentor-grid" id="mentorGrid"></div>
+<button class="btn" onclick="logout()">Logout</button>
+</div>
+
+<!-- Chat Page -->
+<div id="chatPage">
+<h2 id="chatWith">Chat</h2>
+<div class="chatbox" id="chatbox"></div>
+<input id="chatInput" type="text" placeholder="Type your message...">
+<button class="btn" onclick="sendMessage()">Send</button>
+<button class="btn" onclick="backToMentors()">Back</button>
+</div>
+
+<footer id="contactFooter">
+<p>Contact: rootandwings@example.com · Phone: +91 98765 43210</p>
+<p>© 2025 Root And Wings. All Rights Reserved.</p>
+</footer>
+
+<script>
+// Role form display
+function showForm(){
+  document.querySelectorAll('.roleForm').forEach(f=>f.style.display='none');
+  let r=document.getElementById('roleSelect').value;
+  if(r){document.getElementById(r+'Form').style.display='block';}
+}
+
+// Open/close modal
+document.getElementById('signinBtn').onclick=function(){
+  document.getElementById('overlay').style.display='block';
+  document.getElementById('signinModal').style.display='block';
+};
+function closeModal(){
+  document.getElementById('overlay').style.display='none';
+  document.getElementById('signinModal').style.display='none';
+}
+
+// Demo login
+let currentUser = null;
+
+// Expanded data
+const mentors = [
+  {id:'vijaya', name:'Vijayalakshmi', company:'Google', specialty:'Data Analyst', webinar:'https://example.com/webinar', contact:'vijaya@example.com'},
+  {id:'arnav', name:'Arnav', company:'Microsoft', specialty:'AI Engineer', webinar:'https://example.com/webinar', contact:'arnav@example.com'},
+  {id:'priya', name:'Priya Nair', company:'Amazon', specialty:'Product Manager', webinar:'https://example.com/webinar', contact:'priya@example.com'},
+  {id:'rahul', name:'Rahul Sharma', company:'Facebook', specialty:'Software Engineer', webinar:'https://example.com/webinar', contact:'rahul@example.com'},
+  {id:'neha', name:'Neha Gupta', company:'Adobe', specialty:'UX Designer', webinar:'https://example.com/webinar', contact:'neha@example.com'}
+];
+
+const alumni = [
+  {name:'Sneha Patil', company:'Adobe', role:'UX Designer'},
+  {name:'Arjun Mehta', company:'Deloitte', role:'Data Scientist'},
+  {name:'Kavita Rao', company:'TCS', role:'Project Manager'}
+];
+
+const students = [
+  {name:'Komal Desai', year:'2nd Year', available:'Not available for internship'},
+  {name:'Rohit Verma', year:'3rd Year', available:'Available for internship'},
+  {name:'Meera Joshi', year:'3rd Year', available:'Available for internship'},
+  {name:'Aditya Singh', year:'2nd Year', available:'Not available for internship'}
+];
+
+const recruiters = [
+  {name:'Rajesh Kumar', company:'Infosys'},
+  {name:'Anjali Mehta', company:'Wipro'},
+  {name:'Karan Patel', company:'Accenture'}
+];
+
+function demoSignIn(role){
+  currentUser = {role: role};
+  alert('Signed in successfully as '+role+'. Click Login to continue.');
+  closeModal();
+}
+
+// Login button
+document.getElementById('loginBtn').onclick=function(){
+  if(!currentUser){alert('Please sign in first.'); return;}
+  document.body.scrollIntoView({behavior:'smooth'});
+  showMentorsPage();
+};
+
+// Show mentors page based on role
+function showMentorsPage(){
+  document.querySelector('header').style.display='none';
+  document.querySelectorAll('section').forEach(s=>s.style.display='none');
+  document.getElementById('mentorsPage').style.display='block';
+  let grid=document.getElementById('mentorGrid'); 
+  grid.innerHTML='';
+
+  if(currentUser.role==='student'){
+    mentors.forEach(m => {
+      grid.innerHTML += `<div class="mentor-card" onclick="openChat('${m.name}')">
+        <h3>${m.name}</h3>
+        <p>${m.specialty} at ${m.company}</p>
+      </div>`;
+    });
+  } else if(currentUser.role==='alumni'){
+    mentors.forEach(m => {
+      grid.innerHTML += `<div class="mentor-card" onclick="openChat('${m.name}')">
+        <h3>${m.name}</h3>
+        <p>${m.specialty} at ${m.company}</p>
+      </div>`;
+    });
+    alumni.forEach(a => {
+      grid.innerHTML += `<div class="mentor-card">
+        <h3>${a.name}</h3>
+        <p>${a.role} at ${a.company}</p>
+      </div>`;
+    });
+  } else if(currentUser.role==='recruiter'){
+    students.forEach(s => {
+      grid.innerHTML += `<div class="mentor-card">
+        <h3>${s.name}</h3>
+        <p>${s.year}</p>
+        <p>${s.available}</p>
+      </div>`;
+    });
+    recruiters.forEach(r => {
+      grid.innerHTML += `<div class="mentor-card">
+        <h3>${r.name}</h3>
+        <p>${r.company}</p>
+      </div>`;
+    });
+  } else if(currentUser.role==='administrator'){
+    mentors.forEach(m => {
+      grid.innerHTML += `<div class="mentor-card" onclick="openChat('${m.name}')">
+        <h3>${m.name}</h3>
+        <p>${m.specialty} at ${m.company}</p>
+      </div>`;
+    });
+    alumni.forEach(a => {
+      grid.innerHTML += `<div class="mentor-card">
+        <h3>${a.name}</h3>
+        <p>${a.role} at ${a.company}</p>
+      </div>`;
+    });
+    students.forEach(s => {
+      grid.innerHTML += `<div class="mentor-card">
+        <h3>${s.name}</h3>
+        <p>${s.year}</p>
+        <p>${s.available}</p>
+      </div>`;
+    });
+    recruiters.forEach(r => {
+      grid.innerHTML += `<div class="mentor-card">
+        <h3>${r.name}</h3>
+        <p>${r.company}</p>
+      </div>`;
+    });
+  }
+}
+
+// Chat simulation
+function openChat(name){
+  document.getElementById('mentorsPage').style.display='none';
+  document.getElementById('chatPage').style.display='block';
+  document.getElementById('chatWith').innerText='Chat with '+name;
+  document.getElementById('chatbox').innerHTML='<div class="them"><div class="message">Hello! How can I help you?</div></div>';
+}
+
+function sendMessage(){
+  let msg=document.getElementById('chatInput').value.trim();
+  if(!msg) return;
+  let box=document.getElementById('chatbox');
+  box.innerHTML+='<div class="you"><div class="message">'+msg+'</div></div>';
+  document.getElementById('chatInput').value='';
+  // Predefined mentor reply
+  setTimeout(()=>{
+    box.innerHTML+='<div class="them"><div class="message">Happy to know that you are learning something new. This is the link to my webinar/workshop: https://example.com/webinar. If you have any doubts, you can contact me further.</div></div>';
+    box.scrollTop = box.scrollHeight;
+  },800);
+  box.scrollTop = box.scrollHeight;
+}
+
+function backToMentors(){
+  document.getElementById('chatPage').style.display='none';
+  showMentorsPage();
+}
+
+function logout(){
+  currentUser=null;
+  document.getElementById('mentorsPage').style.display='none';
+  document.querySelector('header').style.display='block';
+  document.querySelectorAll('section').forEach(s=>s.style.display='block');
+  alert('Logged out successfully.');
+}
+</script>
+</body>
+</html>
